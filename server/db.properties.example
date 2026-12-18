@@ -1,0 +1,5 @@
+# Copy this file to "db.properties" (same folder) and put your own MySQL details.
+# db.properties is not uploaded to GitHub because it holds a password.
+db.url=jdbc:mysql://localhost:3306/eventplanner?useUnicode=true&characterEncoding=UTF-8
+db.user=eventplanner
+db.password=YOUR_PASSWORD

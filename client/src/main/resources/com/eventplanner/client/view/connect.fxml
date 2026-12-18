@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Boundary: connection screen (controller: ConnectController) -->
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.eventplanner.client.boundary.ConnectController"
+           nodeOrientation="RIGHT_TO_LEFT" styleClass="connect-root">
+    <VBox styleClass="connect-card" spacing="16" maxWidth="440" maxHeight="-Infinity">
+        <VBox spacing="4">
+            <Label text="EventPlanner" styleClass="connect-title"/>
+            <Label text="אב-טיפוס – ניהול ספקים ועדכון פרטי קשר" styleClass="connect-subtitle"/>
+        </VBox>
+
+        <Separator/>
+
+        <Label text="התחברות לשרת" styleClass="section-title"/>
+
+        <GridPane hgap="12" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="90"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="כתובת השרת" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="hostField" promptText="localhost" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="פורט" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="portField" promptText="3000" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <Label fx:id="errorLabel" styleClass="error-box" wrapText="true" maxWidth="Infinity"/>
+
+        <Button fx:id="connectButton" text="התחברות לשרת" onAction="#onConnect"
+                styleClass="button-primary" maxWidth="Infinity"/>
+
+        <HBox fx:id="progressBox" spacing="10" alignment="CENTER">
+            <ProgressIndicator fx:id="connectProgress" maxWidth="22" maxHeight="22"/>
+            <Label text="מתחבר לשרת..." styleClass="muted-label"/>
+        </HBox>
+
+        <Separator/>
+        <Label text="קבוצה 9 · הנדסת תוכנה 203.3140 · מטלה 2 – חלק ד'" styleClass="footer-label"/>
+
+        <padding>
+            <Insets top="32" right="36" bottom="28" left="36"/>
+        </padding>
+    </VBox>
+</StackPane>

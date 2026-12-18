@@ -1,0 +1,40 @@
+﻿EventPlanner – אב-טיפוס (קבוצה 9) – איך מריצים
+================================================
+
+צריך מותקן: Java 17 ומעלה (מומלץ 21), MySQL Server 8 + MySQL Workbench, ו-Eclipse או IntelliJ.
+בפעם הראשונה צריך אינטרנט (Maven מוריד את JavaFX ואת הדרייבר של MySQL).
+
+1) לחלץ את ה-ZIP לתיקייה כלשהי.
+
+2) MySQL – פעם אחת בכל מחשב:
+   א. ב-Workbench להיכנס ל-Local instance (root).
+   ב. File -> Open SQL Script -> docs\vendors.sql -> ללחוץ על הברק הצהוב.
+      (יוצר את מסד הנתונים eventplanner עם 12 ספקים)
+   ג. File -> Open SQL Script -> docs\create_user.sql -> ללחוץ על הברק הצהוב.
+      (יוצר את המשתמש שהשרת מתחבר איתו)
+
+3) לפתוח את הפרויקט:
+   Eclipse:  File -> Import -> Maven -> Existing Maven Projects
+             -> Root Directory = התיקייה EventPlannerPrototype -> Finish
+   IntelliJ: File -> Open -> התיקייה EventPlannerPrototype -> Open as Project
+
+4) להריץ, לפי הסדר:
+   א. server -> src/main/java -> com.eventplanner.server -> ServerMain.java
+      קליק ימני -> Run As -> Java Application
+      ב-Console: Server listening on port 3000
+   ב. eventplanner-client -> src/main/java -> com.eventplanner.client -> Launcher.java
+      קליק ימני -> Run As -> Java Application -> "התחברות לשרת"
+      (תמיד Launcher, לא EventPlannerApp)
+
+5) לבדוק שהעדכון נשמר: ב-Workbench להריץ
+   SELECT * FROM eventplanner.vendors;
+
+לאפס את הנתונים (למשל לפני ההצגה): להריץ שוב את docs\vendors.sql.
+
+בעיות נפוצות:
+- BindException: Address already in use  -> שרת אחר כבר רץ על פורט 3000, לעצור אותו (ריבוע אדום ב-Console).
+- Access denied for user 'eventplanner'   -> לא הרצתם את docs\create_user.sql.
+- Unknown database 'eventplanner'         -> לא הרצתם את docs\vendors.sql.
+- Communications link failure             -> MySQL לא רץ (Services -> MySQL80 -> Start).
+
+פרטים מלאים: README.md

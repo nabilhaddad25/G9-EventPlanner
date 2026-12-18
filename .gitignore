@@ -1,0 +1,22 @@
+# Maven
+target/
+
+# Eclipse (each teammate imports the project as "Existing Maven Projects",
+# so these files are created on their own computer)
+.classpath
+.project
+.settings/
+bin/
+
+# IntelliJ (keep .run/ - shared run configurations)
+.idea/
+*.iml
+out/
+
+# Local database password - never upload. Copy db.properties.example
+# to db.properties and fill in the details of your own MySQL.
+db.properties
+
+# OS
+.DS_Store
+Thumbs.db
