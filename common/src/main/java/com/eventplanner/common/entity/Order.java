@@ -71,6 +71,25 @@ public class Order implements Serializable {
 	public void setId(int id) {
 		this.id=id;
 	}
+	public void setStatus(OrderStatus status) {
+		this.status = status;
+	}
+
+	public void setClosedAt(LocalDateTime closedAt) {
+		this.closedAt = closedAt;
+	}
+
+	public void setCommissionRate(double commissionRate) {
+		this.commissionRate = commissionRate;
+	}
+
+	public void setCancelReason(CancelReason cancelReason) {
+		this.cancelReason = cancelReason;
+	}
+
+	public void setCancellationFee(double cancellationFee) {
+		this.cancellationFee = cancellationFee;
+	}
 	public void close(double commissionRate) {
 	    if (status != OrderStatus.PENDING_DEPOSIT) {
 	        throw new IllegalStateException("Only an order waiting for deposit can be closed");
