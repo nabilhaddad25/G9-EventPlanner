@@ -19,10 +19,26 @@ public enum MessageType {
     // client -> server
     GET_ALL_VENDORS,
     UPDATE_VENDOR_CONTACT,
+    // chapter 6
+    START_NEGOTIATION,
+    SEND_CHAT_MESSAGE,
+    SUBMIT_QUOTE,
+    END_NEGOTIATION,
+    ACCEPT_QUOTE,
+    CLOSE_ORDER,
+    CANCEL_ORDER,
+    MARK_SERVICE_PROVIDED,
+    REPORT_SERVICE_NOT_PROVIDED,
+    GET_NEGOTIATION,
+    GET_ORDER,
 
     // server -> client
     VENDOR_LIST,
     UPDATE_SUCCESS,
     UPDATE_FAILED,
+    // chapter 6
+    NEGOTIATION,
+    ORDER,
+    NEW_CHAT_MESSAGE,
     ERROR
 }
