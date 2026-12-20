@@ -16,6 +16,7 @@ import ocsf.server.ConnectionToClient;
 public class EventPlannerServer extends AbstractServer {
 
     private VendorRepository repository;
+    private final OrderStatusScheduler scheduler = new OrderStatusScheduler();
 
     public EventPlannerServer(int port) {
         super(port);
@@ -89,11 +90,13 @@ public class EventPlannerServer extends AbstractServer {
     @Override
     protected void serverStarted() {
         System.out.println("Server listening on port " + getPort());
+        scheduler.start();
     }
 
     @Override
     protected void serverStopped() {
         System.out.println("Server stopped listening");
+        scheduler.stop();
     }
 
     @Override

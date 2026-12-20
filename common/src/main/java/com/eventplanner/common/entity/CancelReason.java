@@ -1,4 +1,4 @@
-package com.eventplanner.common.entity;
+  package com.eventplanner.common.entity;
 
 public enum CancelReason {
 	VENDOR_DISSATISFACTION("אי-שביעות רצון מהספק"),
