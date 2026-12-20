@@ -2,11 +2,13 @@ package com.eventplanner.server;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Map;
 
 import com.eventplanner.common.entity.ContactDetails;
 import com.eventplanner.common.entity.Vendor;
 import com.eventplanner.common.protocol.Message;
+import com.eventplanner.common.protocol.MessageType;
 import com.eventplanner.common.protocol.UpdateContactRequest;
 import com.eventplanner.common.validation.ContactValidator;
 
@@ -17,20 +19,23 @@ public class EventPlannerServer extends AbstractServer {
 
     private VendorRepository repository;
     private final OrderStatusScheduler scheduler = new OrderStatusScheduler();
-
+    private final Map<MessageType, RequestHandler> handlers = new HashMap<>(); 
     public EventPlannerServer(int port) {
         super(port);
         repository = new VendorRepository();
+        handlers.put(MessageType.GET_ALL_VENDORS, (message, client) -> handleGetAllVendors(client));
+        handlers.put(MessageType.UPDATE_VENDOR_CONTACT, (message, client) -> handleUpdateContact(message, client));
     }
 
     @Override
     protected void handleMessageFromClient(Object msg, ConnectionToClient client) {
         if (msg instanceof Message message) {
             System.out.println("<- " + client + " " + message.getType());
-            switch (message.getType()) {
-                case GET_ALL_VENDORS -> handleGetAllVendors(client);
-                case UPDATE_VENDOR_CONTACT -> handleUpdateContact(message, client);
-                default -> send(client, Message.error("סוג הודעה לא נתמך בשרת: " + message.getType()));
+            RequestHandler handler = handlers.get(message.getType());
+            if (handler == null) {
+                send(client, Message.error("סוג הודעה לא נתמך בשרת: " + message.getType()));
+            } else {
+                handler.handle(message, client);
             }
         } else {
             System.out.println("Unknown object from " + client + ": " + msg);
