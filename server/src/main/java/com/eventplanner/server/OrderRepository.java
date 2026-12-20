@@ -9,6 +9,8 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TreeMap;
 
 import com.eventplanner.common.entity.CancelReason;
@@ -164,5 +166,18 @@ public class OrderRepository {
 			}
 		}
 		return new CancellationPolicy(fees);
+	}
+
+	public List<Order> findByStatus(OrderStatus status) throws SQLException {
+		List<Order> result = new ArrayList<>();
+		try (Connection conn = getConnection();
+				PreparedStatement stmt = conn.prepareStatement("SELECT id FROM orders WHERE status = ?")) {
+			stmt.setString(1, status.name());
+			ResultSet rs = stmt.executeQuery();
+			while (rs.next()) {
+				result.add(findById(rs.getInt("id")));
+			}
+		}
+		return result;
 	}
 }

@@ -160,4 +160,16 @@ public class Order implements Serializable {
 	    this.status = OrderStatus.CANCELLED;
 	    return calculateRefund();
 	}
+	public boolean isDepositOverdue() {
+		if(status==OrderStatus.PENDING_DEPOSIT) {
+			if(quote.requiresDeposit()) {
+				if(quote.getDepositDeadline()!=null) {
+					if(LocalDate.now().isAfter(quote.getDepositDeadline())) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
 }

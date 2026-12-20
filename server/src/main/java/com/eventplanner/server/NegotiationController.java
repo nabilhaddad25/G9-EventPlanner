@@ -55,13 +55,12 @@ public class NegotiationController {
 	}
 
 	public boolean rejectQuoteOrEndNegotiation(int negotiationId) throws SQLException {
-		Negotiation n= repo.findById(negotiationId);
-		if(n==null || n.getStatus()!= NegotiationStatus.OPEN) {
-			return false;			
+		Negotiation n = repo.findById(negotiationId);
+		if (n == null || n.getStatus() != NegotiationStatus.OPEN) {
+			return false;
 		}
 		n.endWithoutDeal();
 		repo.updateStatus(negotiationId, n.getStatus());
 		return true;
 	}
-
 }

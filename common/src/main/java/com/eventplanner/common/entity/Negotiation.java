@@ -59,7 +59,16 @@ public class Negotiation implements Serializable {
 	    return quotes.get(quotes.size() - 1);
 	}
 	public void endWithoutDeal() {
-		this.status = NegotiationStatus.ENDED_NO_DEAL;
+	    if (status != NegotiationStatus.OPEN) {
+	        throw new IllegalStateException("Only an open negotiation can be ended");
+	    }
+	    this.status = NegotiationStatus.ENDED_NO_DEAL;
+	}
+	public void agree() {
+	    if (status != NegotiationStatus.OPEN) {
+	        throw new IllegalStateException("Only an open negotiation can be agreed");
+	    }
+	    status = NegotiationStatus.AGREED;
 	}
 
 	
