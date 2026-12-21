@@ -1,0 +1,384 @@
+package com.eventplanner.client.boundary;
+
+import java.io.IOException;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
+import com.eventplanner.client.control.EventPlannerClient;
+import com.eventplanner.client.control.ServerResponseListener;
+import com.eventplanner.common.entity.CancelReason;
+import com.eventplanner.common.entity.ChatMessage;
+import com.eventplanner.common.entity.Negotiation;
+import com.eventplanner.common.entity.Order;
+import com.eventplanner.common.entity.PriceQuote;
+import com.eventplanner.common.entity.ServiceType;
+import com.eventplanner.common.protocol.AcceptQuoteRequest;
+import com.eventplanner.common.protocol.CancelOrderRequest;
+import com.eventplanner.common.protocol.ChatMessageRequest;
+import com.eventplanner.common.protocol.CloseOrderRequest;
+import com.eventplanner.common.protocol.Message;
+import com.eventplanner.common.protocol.MessageType;
+import com.eventplanner.common.protocol.StartNegotiationRequest;
+import com.eventplanner.common.protocol.SubmitQuoteRequest;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.util.StringConverter;
+
+public class NegotiationAndOrderUI implements ServerResponseListener {
+
+	// temporary values until the login screen is ready:
+	// Dana (customer 3), DJ Alon (vendor 10), Dana's event (event 5)
+	private static final int CUSTOMER_ID = 3;
+	private static final int VENDOR_ID = 10;
+	private static final int EVENT_ID = 5;
+
+	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+	// -1 means: nothing has been created yet
+	private int currentNegotiationId = -1;
+	private int currentOrderId = -1;
+
+	// ---------------------------------------------------------------- fields from the FXML
+
+	@FXML
+	private Label negotiationInfoLabel;
+
+	@FXML
+	private ListView<String> chatList;
+
+	@FXML
+	private TextField messageField;
+
+	@FXML
+	private Label quoteInfoLabel;
+
+	@FXML
+	private ComboBox<ServiceType> serviceTypeBox;
+
+	@FXML
+	private DatePicker serviceDatePicker;
+
+	@FXML
+	private TextField startTimeField;
+
+	@FXML
+	private TextField endTimeField;
+
+	@FXML
+	private TextField priceField;
+
+	@FXML
+	private TextField discountField;
+
+	@FXML
+	private TextField depositField;
+
+	@FXML
+	private DatePicker depositDeadlinePicker;
+
+	@FXML
+	private Label orderInfoLabel;
+
+	@FXML
+	private ComboBox<CancelReason> cancelReasonBox;
+
+	@FXML
+	private Label statusLabel;
+
+	// ---------------------------------------------------------------- start of the screen
+
+	/** Called by JavaFX after all the @FXML fields were filled. */
+	@FXML
+	private void initialize() {
+		serviceTypeBox.getItems().setAll(ServiceType.values());
+		serviceTypeBox.setConverter(new StringConverter<ServiceType>() {
+			@Override
+			public String toString(ServiceType type) {
+				return type == null ? "" : type.getDisplayName();
+			}
+
+			@Override
+			public ServiceType fromString(String text) {
+				return null;
+			}
+		});
+
+		cancelReasonBox.getItems().setAll(CancelReason.values());
+		cancelReasonBox.setConverter(new StringConverter<CancelReason>() {
+			@Override
+			public String toString(CancelReason reason) {
+				return reason == null ? "" : reason.getDisplayName();
+			}
+
+			@Override
+			public CancelReason fromString(String text) {
+				return null;
+			}
+		});
+
+		EventPlannerClient.getInstance().addListener(this);
+	}
+
+	// ---------------------------------------------------------------- answers from the server
+
+	@Override
+	public void onServerMessage(Message message) {
+		switch (message.getType()) {
+		case NEGOTIATION:
+			if (message.getPayload() instanceof Negotiation negotiation) {
+				showNegotiation(negotiation);
+				showSuccess("המשא ומתן עודכן");
+			}
+			break;
+		case ORDER:
+			if (message.getPayload() instanceof Order order) {
+				showOrder(order);
+				showSuccess("ההזמנה עודכנה");
+				// accepting a quote changes the negotiation too, so ask for its new state
+				if (currentNegotiationId != -1) {
+					send(MessageType.GET_NEGOTIATION, currentNegotiationId);
+				}
+			}
+			break;
+		case ERROR:
+			showError(message.getText());
+			break;
+		default:
+			// messages of other screens (for example VENDOR_LIST) are not for this screen
+			break;
+		}
+	}
+
+	@Override
+	public void onConnectionLost(String reason) {
+		showError(reason);
+	}
+
+	// ---------------------------------------------------------------- areas 1 + 2: negotiation and chat
+
+	@FXML
+	private void onStartNegotiation() {
+		if (currentNegotiationId != -1) {
+			showError("כבר יש משא ומתן פתוח במסך הזה");
+			return;
+		}
+		send(MessageType.START_NEGOTIATION, new StartNegotiationRequest(CUSTOMER_ID, VENDOR_ID, EVENT_ID));
+	}
+
+	@FXML
+	private void onSendMessage() {
+		if (currentNegotiationId == -1) {
+			showError("קודם צריך להתחיל משא ומתן");
+			return;
+		}
+		String content = messageField.getText().trim();
+		if (content.isEmpty()) {
+			showError("אי אפשר לשלוח הודעה ריקה");
+			return;
+		}
+		if (send(MessageType.SEND_CHAT_MESSAGE, new ChatMessageRequest(currentNegotiationId, CUSTOMER_ID, content))) {
+			messageField.clear();
+		}
+	}
+
+	// ---------------------------------------------------------------- area 3: price quote
+
+	@FXML
+	private void onSubmitQuote() {
+		if (currentNegotiationId == -1) {
+			showError("קודם צריך להתחיל משא ומתן");
+			return;
+		}
+		ServiceType serviceType = serviceTypeBox.getValue();
+		LocalDate serviceDate = serviceDatePicker.getValue();
+		LocalDate depositDeadline = depositDeadlinePicker.getValue();
+		if (serviceType == null || serviceDate == null || depositDeadline == null) {
+			showError("צריך לבחור סוג שירות, תאריך שירות ותאריך אחרון למקדמה");
+			return;
+		}
+		LocalTime startTime = readTime(startTimeField, "שעת ההתחלה");
+		LocalTime endTime = readTime(endTimeField, "שעת הסיום");
+		Double price = readNumber(priceField, "המחיר");
+		Double discount = readNumber(discountField, "ההנחה");
+		Double deposit = readNumber(depositField, "המקדמה");
+		if (startTime == null || endTime == null || price == null || discount == null || deposit == null) {
+			return; // readTime / readNumber already showed the error
+		}
+		// id and version are 0: the server gives the quote its number and version
+		PriceQuote quote = new PriceQuote(0, 0, serviceType, serviceDate, startTime, endTime,
+				price, discount, deposit, depositDeadline, null);
+		send(MessageType.SUBMIT_QUOTE, new SubmitQuoteRequest(currentNegotiationId, quote));
+	}
+
+	@FXML
+	private void onAcceptQuote() {
+		if (currentNegotiationId == -1) {
+			showError("קודם צריך להתחיל משא ומתן");
+			return;
+		}
+		send(MessageType.ACCEPT_QUOTE, new AcceptQuoteRequest(currentNegotiationId, CUSTOMER_ID));
+	}
+
+	@FXML
+	private void onEndNegotiation() {
+		if (currentNegotiationId == -1) {
+			showError("קודם צריך להתחיל משא ומתן");
+			return;
+		}
+		send(MessageType.END_NEGOTIATION, currentNegotiationId);
+	}
+
+	// ---------------------------------------------------------------- area 4: order
+
+	@FXML
+	private void onCloseOrder() {
+		if (currentOrderId == -1) {
+			showError("עדיין אין הזמנה. קודם צריך לקבל הצעת מחיר");
+			return;
+		}
+		send(MessageType.CLOSE_ORDER, new CloseOrderRequest(currentOrderId, true));
+	}
+
+	@FXML
+	private void onCancelOrder() {
+		if (currentOrderId == -1) {
+			showError("עדיין אין הזמנה לבטל");
+			return;
+		}
+		CancelReason reason = cancelReasonBox.getValue();
+		if (reason == null) {
+			showError("צריך לבחור סיבת ביטול");
+			return;
+		}
+		send(MessageType.CANCEL_ORDER, new CancelOrderRequest(currentOrderId, reason));
+	}
+
+	@FXML
+	private void onMarkProvided() {
+		if (currentOrderId == -1) {
+			showError("עדיין אין הזמנה");
+			return;
+		}
+		send(MessageType.MARK_SERVICE_PROVIDED, currentOrderId);
+	}
+
+	@FXML
+	private void onReportNotProvided() {
+		if (currentOrderId == -1) {
+			showError("עדיין אין הזמנה");
+			return;
+		}
+		send(MessageType.REPORT_SERVICE_NOT_PROVIDED, currentOrderId);
+	}
+
+	@FXML
+	private void onBack() {
+		// stop listening before the screen is replaced, so answers do not reach a closed screen
+		EventPlannerClient.getInstance().removeListener(this);
+		SceneNavigator.showVendorManagementScreen();
+	}
+
+	// ---------------------------------------------------------------- showing what the server sent
+
+	private void showNegotiation(Negotiation negotiation) {
+		currentNegotiationId = negotiation.getId();
+		negotiationInfoLabel.setText("משא ומתן מס' " + negotiation.getId()
+				+ " · ספק " + negotiation.getVendorId()
+				+ " · אירוע " + negotiation.getEventId()
+				+ " · סטטוס: " + negotiation.getStatus().getDisplayName());
+
+		chatList.getItems().clear();
+		for (ChatMessage chatMessage : negotiation.getMessages()) {
+			String sender = chatMessage.getSenderId() == CUSTOMER_ID ? "לקוח" : "ספק";
+			chatList.getItems().add(sender + ": " + chatMessage.getContent());
+		}
+
+		PriceQuote quote = negotiation.getLatestQuote();
+		if (quote == null) {
+			quoteInfoLabel.setText("עדיין לא הוגשה הצעה");
+		} else {
+			quoteInfoLabel.setText("הצעה גרסה " + quote.getVersion()
+					+ " · " + quote.getServiceType().getDisplayName()
+					+ " · " + quote.getServiceDate().format(DATE_FORMAT)
+					+ ", " + quote.getStartTime() + "–" + quote.getEndTime()
+					+ "\nמחיר " + money(quote.getPrice())
+					+ " · הנחה " + quote.getDiscountPercent() + "%"
+					+ " · מחיר סופי " + money(quote.getFinalPrice())
+					+ "\nמקדמה " + money(quote.getDepositAmount())
+					+ " עד " + quote.getDepositDeadline().format(DATE_FORMAT));
+		}
+	}
+
+	private void showOrder(Order order) {
+		currentOrderId = order.getId();
+		String text = "הזמנה מס' " + order.getId()
+				+ " · סטטוס: " + order.getStatus().getDisplayName()
+				+ "\nמקדמה ששולמה: " + money(order.getDepositPaid());
+		if (order.getCancelReason() != null) {
+			text += "\nסיבת ביטול: " + order.getCancelReason().getDisplayName()
+					+ " · דמי ביטול: " + money(order.getCancellationFee());
+		}
+		orderInfoLabel.setText(text);
+	}
+
+	// ---------------------------------------------------------------- helpers
+
+	/** Wraps the payload in a message and sends it. Returns false if the server could not be reached. */
+	private boolean send(MessageType type, Serializable payload) {
+		try {
+			EventPlannerClient.getInstance().sendRequest(new Message(type, payload, null));
+			showInfo("הבקשה נשלחה לשרת...");
+			return true;
+		} catch (IOException e) {
+			showError("השליחה לשרת נכשלה: " + e.getMessage());
+			return false;
+		}
+	}
+
+	/** Reads a number from a text field, or shows an error and returns null. */
+	private Double readNumber(TextField field, String name) {
+		try {
+			return Double.parseDouble(field.getText().trim());
+		} catch (NumberFormatException e) {
+			showError("צריך לכתוב מספר בשדה של " + name);
+			return null;
+		}
+	}
+
+	/** Reads a time like 20:00 from a text field, or shows an error and returns null. */
+	private LocalTime readTime(TextField field, String name) {
+		try {
+			return LocalTime.parse(field.getText().trim());
+		} catch (DateTimeParseException e) {
+			showError("צריך לכתוב את " + name + " בצורה 20:00");
+			return null;
+		}
+	}
+
+	private String money(double amount) {
+		return String.format("%.0f ש\"ח", amount);
+	}
+
+	private void showInfo(String text) {
+		statusLabel.getStyleClass().setAll("status-info");
+		statusLabel.setText(text);
+	}
+
+	private void showSuccess(String text) {
+		statusLabel.getStyleClass().setAll("status-success");
+		statusLabel.setText(text);
+	}
+
+	private void showError(String text) {
+		statusLabel.getStyleClass().setAll("status-error");
+		statusLabel.setText(text);
+	}
+}

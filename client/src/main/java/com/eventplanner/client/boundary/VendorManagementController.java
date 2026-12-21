@@ -363,7 +363,10 @@ public class VendorManagementController implements ServerResponseListener {
     }
 
     // ------------------------------------------------------------------ user actions
-
+    @FXML
+    private void onOpenNegotiation() {
+        SceneNavigator.showNegotiationScreen();
+    }
     @FXML
     private void onRefresh() {
         if (!connected) {

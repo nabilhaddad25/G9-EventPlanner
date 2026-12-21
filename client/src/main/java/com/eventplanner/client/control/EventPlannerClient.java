@@ -80,6 +80,10 @@ public final class EventPlannerClient extends AbstractClient {
     public void requestContactUpdate(int vendorId, ContactDetails contact) throws IOException {
         sendToServer(Message.updateContact(vendorId, contact));
     }
+    
+    public void sendRequest(Message message) throws IOException{
+    	sendToServer(message);
+    }
 
     // ------------------------------------------------------------------ observers
 

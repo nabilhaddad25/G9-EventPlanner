@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Boundary: negotiation and order screen (controller: NegotiationAndOrderUI).
+  Chapter 6 of the customer story:
+    SUC-10  negotiation: chat and price quotes      -> areas 1, 2, 3
+    SUC-11  closing an order and paying the deposit -> area 4
+    SUC-13  cancelling an order                     -> area 4
+-->
+<BorderPane fx:id="root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventplanner.client.boundary.NegotiationAndOrderUI"
+            nodeOrientation="RIGHT_TO_LEFT" styleClass="app-root">
+
+    <!-- ===================== Header ===================== -->
+    <top>
+        <HBox styleClass="app-header" alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="2">
+                <Label text="EventPlanner" styleClass="app-title"/>
+                <Label text="משא ומתן עם ספק · סגירת הזמנה · ביטול" styleClass="app-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="backButton" text="חזרה לרשימת הספקים" onAction="#onBack" styleClass="button-header"/>
+        </HBox>
+    </top>
+
+    <!-- ===================== Content ===================== -->
+    <center>
+        <SplitPane dividerPositions="0.5" styleClass="main-split">
+            <items>
+
+                <!-- ===== Areas 1 + 2: negotiation and chat ===== -->
+                <VBox spacing="12" styleClass="list-pane" minWidth="420">
+                    <padding>
+                        <Insets top="16" right="16" bottom="12" left="16"/>
+                    </padding>
+
+                    <!-- Area 1: negotiation details -->
+                    <Label text="משא ומתן" styleClass="section-title"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label fx:id="negotiationInfoLabel" text="עדיין לא התחיל משא ומתן"
+                               styleClass="info-value" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="startNegotiationButton" text="התחלת משא ומתן"
+                                onAction="#onStartNegotiation" styleClass="button-primary"/>
+                    </HBox>
+
+                    <Separator/>
+
+                    <!-- Area 2: chat -->
+                    <Label text="צ'אט" styleClass="section-title"/>
+                    <ListView fx:id="chatList" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="messageField" HBox.hgrow="ALWAYS" promptText="כתבו הודעה..."
+                                   onAction="#onSendMessage"/>
+                        <Button fx:id="sendMessageButton" text="שליחה" onAction="#onSendMessage"
+                                styleClass="button-primary"/>
+                    </HBox>
+                </VBox>
+
+                <!-- ===== Areas 3 + 4: price quote and order ===== -->
+                <ScrollPane fitToWidth="true" styleClass="details-scroll" minWidth="420">
+                    <content>
+                        <VBox spacing="12" styleClass="details-pane">
+                            <padding>
+                                <Insets top="16" right="20" bottom="16" left="20"/>
+                            </padding>
+
+                            <!-- Area 3: price quote -->
+                            <Label text="הצעת מחיר" styleClass="section-title"/>
+                            <Label fx:id="quoteInfoLabel" text="עדיין לא הוגשה הצעה"
+                                   styleClass="info-value" wrapText="true"/>
+
+                            <Label text="הגשת הצעה חדשה (ספק)" styleClass="field-label"/>
+                            <GridPane hgap="12" vgap="8">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="110"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <Label text="סוג שירות" styleClass="info-key" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="serviceTypeBox" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="תאריך השירות" styleClass="info-key" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <DatePicker fx:id="serviceDatePicker" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                <Label text="שעות" styleClass="info-key" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <HBox spacing="8" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                    <TextField fx:id="startTimeField" promptText="התחלה 20:00" HBox.hgrow="ALWAYS"/>
+                                    <TextField fx:id="endTimeField" promptText="סיום 23:00" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+
+                                <Label text="מחיר (ש&quot;ח)" styleClass="info-key" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <TextField fx:id="priceField" promptText="5000" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                <Label text="הנחה (%)" styleClass="info-key" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                <TextField fx:id="discountField" promptText="10" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                <Label text="מקדמה (ש&quot;ח)" styleClass="info-key" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                <TextField fx:id="depositField" promptText="1000" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                <Label text="תשלום מקדמה עד" styleClass="info-key" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                <DatePicker fx:id="depositDeadlinePicker" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                            </GridPane>
+
+                            <FlowPane hgap="8" vgap="8">
+                                <Button fx:id="submitQuoteButton" text="הגשת הצעה" onAction="#onSubmitQuote"
+                                        styleClass="button-primary"/>
+                                <Button fx:id="acceptQuoteButton" text="קבלת ההצעה (לקוח)" onAction="#onAcceptQuote"
+                                        styleClass="button-primary"/>
+                                <Button fx:id="endNegotiationButton" text="סיום בלי עסקה" onAction="#onEndNegotiation"
+                                        styleClass="button-secondary"/>
+                            </FlowPane>
+
+                            <Separator/>
+
+                            <!-- Area 4: order -->
+                            <Label text="הזמנה" styleClass="section-title"/>
+                            <Label fx:id="orderInfoLabel" text="עדיין אין הזמנה"
+                                   styleClass="info-value" wrapText="true"/>
+
+                            <Button fx:id="closeOrderButton" text="סגירת ההזמנה ותשלום מקדמה" onAction="#onCloseOrder"
+                                    styleClass="button-primary"/>
+
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <ComboBox fx:id="cancelReasonBox" promptText="סיבת הביטול" HBox.hgrow="ALWAYS"
+                                          maxWidth="Infinity"/>
+                                <Button fx:id="cancelOrderButton" text="ביטול ההזמנה" onAction="#onCancelOrder"
+                                        styleClass="button-secondary"/>
+                            </HBox>
+
+                            <FlowPane hgap="8" vgap="8">
+                                <Button fx:id="markProvidedButton" text="השירות סופק" onAction="#onMarkProvided"
+                                        styleClass="button-secondary"/>
+                                <Button fx:id="reportNotProvidedButton" text="השירות לא סופק"
+                                        onAction="#onReportNotProvided" styleClass="button-secondary"/>
+                            </FlowPane>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </items>
+        </SplitPane>
+    </center>
+
+    <!-- ===================== Status bar ===================== -->
+    <bottom>
+        <HBox styleClass="status-bar" spacing="12" alignment="CENTER_LEFT">
+            <Label fx:id="statusLabel" styleClass="status-info"/>
+        </HBox>
+    </bottom>
+</BorderPane>
