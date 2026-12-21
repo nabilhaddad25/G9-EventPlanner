@@ -7,6 +7,10 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * Singleton that opens connections to MySQL.
+ * Reads the URL, user and password from db.properties next to the server.
+ */
 public class DatabaseConnection {
 	private String URL;
 	private  String USER;

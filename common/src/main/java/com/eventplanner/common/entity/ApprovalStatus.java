@@ -1,5 +1,8 @@
 package com.eventplanner.common.entity;
 
+/**
+ * A decision waiting for approval (a review or a complaint recommendation): pending, approved, or rejected.
+ */
 public enum ApprovalStatus {
 	PENDING("ממתין לאישור"),
 	APPROVED("אושר"),

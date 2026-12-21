@@ -1,5 +1,8 @@
 package com.eventplanner.common.entity;
 
+/**
+ * The state of an event: still being planned, or closed.
+ */
 public enum EventStatus {
 	PLANNING("בתכנון"),
 	CLOSED("סגור");

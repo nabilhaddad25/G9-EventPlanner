@@ -19,6 +19,10 @@ import com.eventplanner.common.entity.NegotiationStatus;
 import com.eventplanner.common.entity.PriceQuote;
 import com.eventplanner.common.entity.ServiceType;
 
+/**
+ * Saves and loads negotiations in MySQL: the negotiation, its chat messages,
+ * its price quotes and their cancellation terms.
+ */
 public class NegotiationRepository {
 	private Connection getConnection() throws SQLException {
 		return DatabaseConnection.getInstance().getConnection();

@@ -15,6 +15,11 @@ import com.eventplanner.common.validation.ContactValidator;
 import ocsf.server.AbstractServer;
 import ocsf.server.ConnectionToClient;
 
+/**
+ * The OCSF server of EventPlanner. Receives Message objects from clients and
+ * passes each one to the RequestHandler registered for its MessageType.
+ * Starts OrderStatusScheduler when the server starts listening.
+ */
 public class EventPlannerServer extends AbstractServer {
 
     private VendorRepository repository;

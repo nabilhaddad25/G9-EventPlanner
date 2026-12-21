@@ -1,5 +1,8 @@
   package com.eventplanner.common.entity;
 
+/**
+ * Why an order was cancelled (Req 6.19). VENDOR_BLOCKED means no cancellation fee (Req 6.17).
+ */
 public enum CancelReason {
 	VENDOR_DISSATISFACTION("אי-שביעות רצון מהספק"),
 	CHANGE_OF_PLANS("שינוי תוכניות"),

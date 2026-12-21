@@ -1,5 +1,8 @@
 package com.eventplanner.common.entity;
 
+/**
+ * The state of a customer complaint, from submission until it is resolved.
+ */
 public enum ComplaintStatus {
 	SUBMITTED("הוגשה"),
 	IN_REVIEW("בבדיקה"),

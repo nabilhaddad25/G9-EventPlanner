@@ -12,6 +12,10 @@ import com.eventplanner.common.entity.ServiceType;
 import com.eventplanner.common.entity.Vendor;
 import com.eventplanner.common.entity.VendorStatus; 
 
+/**
+ * Loads and updates vendors in MySQL: the list of all vendors
+ * and updating a vendor's contact details.
+ */
 public class VendorRepository {
 
  

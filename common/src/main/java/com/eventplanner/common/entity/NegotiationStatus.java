@@ -1,5 +1,8 @@
 package com.eventplanner.common.entity;
 
+/**
+ * The state of a negotiation: open, agreed, or ended without a deal.
+ */
 public enum NegotiationStatus {
 	OPEN("פתוח"),
 	AGREED("הושגה הסכמה"),

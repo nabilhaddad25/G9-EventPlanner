@@ -1,4 +1,7 @@
 package com.eventplanner.common.entity;
+/**
+ * The handling a service representative recommends for a complaint: warn the vendor, a discount, or compensation.
+ */
 public enum RecommendationType {
 	WARN_VENDOR("התרעה לספק"),
 	DISCOUNT("הנחה ללקוח"),

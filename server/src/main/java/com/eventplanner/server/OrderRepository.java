@@ -21,6 +21,10 @@ import com.eventplanner.common.entity.Payment;
 import com.eventplanner.common.entity.PriceQuote;
 import com.eventplanner.common.entity.ServiceType;
 
+/**
+ * Saves and loads orders in MySQL: the order, its price quote and its payments.
+ * findByStatus is used by OrderStatusScheduler.
+ */
 public class OrderRepository {
 	private Connection getConnection() throws SQLException {
 		return DatabaseConnection.getInstance().getConnection();

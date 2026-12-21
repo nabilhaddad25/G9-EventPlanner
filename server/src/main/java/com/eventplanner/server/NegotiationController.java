@@ -9,6 +9,10 @@ import com.eventplanner.common.entity.Negotiation;
 import com.eventplanner.common.entity.NegotiationStatus;
 import com.eventplanner.common.entity.PriceQuote;
 
+/**
+ * Server logic of negotiations (SUC-10): start a negotiation, send chat messages,
+ * submit quotes, and end a negotiation without a deal.
+ */
 public class NegotiationController {
 	private NegotiationRepository repo = new NegotiationRepository();
 

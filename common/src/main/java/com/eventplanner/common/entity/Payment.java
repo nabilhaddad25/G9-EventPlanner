@@ -3,6 +3,10 @@ package com.eventplanner.common.entity;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+/**
+ * A simulated payment of an order (Req 6.18): a deposit paid by the customer,
+ * or a refund back to the customer when refund is true.
+ */
 public class Payment implements Serializable{
 
 	private static final long serialVersionUID = 1L;

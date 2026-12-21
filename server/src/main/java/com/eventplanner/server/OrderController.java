@@ -11,6 +11,11 @@ import com.eventplanner.common.entity.OrderStatus;
 import com.eventplanner.common.entity.Payment;
 import com.eventplanner.common.entity.PriceQuote;
 
+/**
+ * Server logic of orders (SUC-11, SUC-13): accept a quote, close an order with
+ * a deposit, cancel an order, mark the service as provided or not, and expire
+ * unpaid orders. Uses a fixed 5% commission until CommissionRule is ready.
+ */
 public class OrderController {
 	private OrderRepository orderRepo = new OrderRepository();
 	private NegotiationRepository negRepo = new NegotiationRepository();

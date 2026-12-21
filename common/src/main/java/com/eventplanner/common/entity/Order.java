@@ -7,6 +7,14 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * An order created when the customer accepts a price quote (SUC-11, SUC-13).
+ * Handles closing with a deposit, deposit expiry (Req 6.8), cancellation fee
+ * and refund (Req 6.9, 6.10, 6.17, 6.19) and the vendor's commission
+ * (Req 2.18, 6.11).
+ * Status: PENDING_DEPOSIT -> CLOSED -> DELIVERED / NOT_DELIVERED / CANCELLED,
+ * or PENDING_DEPOSIT -> EXPIRED.
+ */
 public class Order implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private int id;

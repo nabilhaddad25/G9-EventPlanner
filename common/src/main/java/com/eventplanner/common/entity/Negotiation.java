@@ -4,6 +4,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A negotiation between a customer and a vendor about one event (SUC-10).
+ * Holds the chat messages and every version of the price quote.
+ * Status: OPEN -> AGREED (quote accepted) or ENDED_NO_DEAL.
+ */
 public class Negotiation implements Serializable {
 
 	private static final long serialVersionUID = 1L;

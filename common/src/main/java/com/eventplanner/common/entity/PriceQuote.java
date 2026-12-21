@@ -4,6 +4,11 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * A price quote a vendor submits in a negotiation (SUC-10).
+ * Includes the service, date and time, price, discount, deposit,
+ * deposit deadline and cancellation terms.
+ */
 public class PriceQuote implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private int id;

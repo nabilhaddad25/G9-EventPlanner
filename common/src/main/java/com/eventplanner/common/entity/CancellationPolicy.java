@@ -3,6 +3,10 @@ package com.eventplanner.common.entity;
 import java.io.Serializable;
 import java.util.TreeMap;
 
+/**
+ * The cancellation terms of a price quote: the fee percent by days left
+ * until the service. Used to calculate the cancellation fee (Req 6.9).
+ */
 public class CancellationPolicy implements Serializable {
 	
 	private static final long serialVersionUID = 1L;

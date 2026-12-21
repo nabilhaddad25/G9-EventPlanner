@@ -1,5 +1,8 @@
 package com.eventplanner.common.entity;
 
+/**
+ * A guest's answer to the invitation: pending, attending, or not attending.
+ */
 public enum RsvpStatus {
 	PENDING("טרם השיב"),
 	ATTENDING("מגיע"),
