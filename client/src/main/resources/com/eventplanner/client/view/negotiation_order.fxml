@@ -117,6 +117,17 @@
 
                                 <Label text="תשלום מקדמה עד" styleClass="info-key" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
                                 <DatePicker fx:id="depositDeadlinePicker" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                <!-- cancellation policy: fee percent by how many days before the service the order is cancelled -->
+                                <Label text="דמי ביטול (%)" styleClass="info-key" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="7" GridPane.columnIndex="1">
+                                    <Label text="30+ יום" styleClass="muted-label"/>
+                                    <TextField fx:id="fee30DaysField" text="0" prefWidth="60"/>
+                                    <Label text="7–29 יום" styleClass="muted-label"/>
+                                    <TextField fx:id="fee7DaysField" text="50" prefWidth="60"/>
+                                    <Label text="פחות מ-7" styleClass="muted-label"/>
+                                    <TextField fx:id="fee0DaysField" text="100" prefWidth="60"/>
+                                </HBox>
                             </GridPane>
 
                             <FlowPane hgap="8" vgap="8">

@@ -6,10 +6,12 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.TreeMap;
 
 import com.eventplanner.client.control.EventPlannerClient;
 import com.eventplanner.client.control.ServerResponseListener;
 import com.eventplanner.common.entity.CancelReason;
+import com.eventplanner.common.entity.CancellationPolicy;
 import com.eventplanner.common.entity.ChatMessage;
 import com.eventplanner.common.entity.Negotiation;
 import com.eventplanner.common.entity.Order;
@@ -46,7 +48,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 	private int currentNegotiationId = -1;
 	private int currentOrderId = -1;
 
-	// ---------------------------------------------------------------- fields from the FXML
+	// ---------------------------------------------------------------- fields from
+	// the FXML
 
 	@FXML
 	private Label negotiationInfoLabel;
@@ -83,6 +86,14 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 
 	@FXML
 	private DatePicker depositDeadlinePicker;
+	@FXML
+	private TextField fee30DaysField;
+
+	@FXML
+	private TextField fee7DaysField;
+
+	@FXML
+	private TextField fee0DaysField;
 
 	@FXML
 	private Label orderInfoLabel;
@@ -93,7 +104,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 	@FXML
 	private Label statusLabel;
 
-	// ---------------------------------------------------------------- start of the screen
+	// ---------------------------------------------------------------- start of the
+	// screen
 
 	/** Called by JavaFX after all the @FXML fields were filled. */
 	@FXML
@@ -127,7 +139,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		EventPlannerClient.getInstance().addListener(this);
 	}
 
-	// ---------------------------------------------------------------- answers from the server
+	// ---------------------------------------------------------------- answers from
+	// the server
 
 	@Override
 	public void onServerMessage(Message message) {
@@ -162,7 +175,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		showError(reason);
 	}
 
-	// ---------------------------------------------------------------- areas 1 + 2: negotiation and chat
+	// ---------------------------------------------------------------- areas 1 + 2:
+	// negotiation and chat
 
 	@FXML
 	private void onStartNegotiation() {
@@ -189,7 +203,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		}
 	}
 
-	// ---------------------------------------------------------------- area 3: price quote
+	// ---------------------------------------------------------------- area 3:
+	// price quote
 
 	@FXML
 	private void onSubmitQuote() {
@@ -209,12 +224,21 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		Double price = readNumber(priceField, "המחיר");
 		Double discount = readNumber(discountField, "ההנחה");
 		Double deposit = readNumber(depositField, "המקדמה");
-		if (startTime == null || endTime == null || price == null || discount == null || deposit == null) {
+		Double fee30 = readNumber(fee30DaysField, "דמי ביטול 30+ יום");          
+		Double fee7 = readNumber(fee7DaysField, "דמי ביטול 7–29 יום");           
+		Double fee0 = readNumber(fee0DaysField, "דמי ביטול פחות מ-7 ימים");      
+		if (startTime == null || endTime == null || price == null || discount == null || deposit == null
+				|| fee30 == null || fee7 == null || fee0 == null) {                 
 			return; // readTime / readNumber already showed the error
 		}
+		TreeMap<Integer,Double> fees=new TreeMap<>();
+		fees.put(0,fee0);
+		fees.put(7,fee7);
+		fees.put(30, fee30);
+		CancellationPolicy policy= new CancellationPolicy(fees);
 		// id and version are 0: the server gives the quote its number and version
-		PriceQuote quote = new PriceQuote(0, 0, serviceType, serviceDate, startTime, endTime,
-				price, discount, deposit, depositDeadline, null);
+		PriceQuote quote = new PriceQuote(0, 0, serviceType, serviceDate, startTime, endTime, price, discount, deposit,
+				depositDeadline, policy);
 		send(MessageType.SUBMIT_QUOTE, new SubmitQuoteRequest(currentNegotiationId, quote));
 	}
 
@@ -236,7 +260,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		send(MessageType.END_NEGOTIATION, currentNegotiationId);
 	}
 
-	// ---------------------------------------------------------------- area 4: order
+	// ---------------------------------------------------------------- area 4:
+	// order
 
 	@FXML
 	private void onCloseOrder() {
@@ -281,19 +306,19 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 
 	@FXML
 	private void onBack() {
-		// stop listening before the screen is replaced, so answers do not reach a closed screen
+		// stop listening before the screen is replaced, so answers do not reach a
+		// closed screen
 		EventPlannerClient.getInstance().removeListener(this);
 		SceneNavigator.showVendorManagementScreen();
 	}
 
-	// ---------------------------------------------------------------- showing what the server sent
+	// ---------------------------------------------------------------- showing what
+	// the server sent
 
 	private void showNegotiation(Negotiation negotiation) {
 		currentNegotiationId = negotiation.getId();
-		negotiationInfoLabel.setText("משא ומתן מס' " + negotiation.getId()
-				+ " · ספק " + negotiation.getVendorId()
-				+ " · אירוע " + negotiation.getEventId()
-				+ " · סטטוס: " + negotiation.getStatus().getDisplayName());
+		negotiationInfoLabel.setText("משא ומתן מס' " + negotiation.getId() + " · ספק " + negotiation.getVendorId()
+				+ " · אירוע " + negotiation.getEventId() + " · סטטוס: " + negotiation.getStatus().getDisplayName());
 
 		chatList.getItems().clear();
 		for (ChatMessage chatMessage : negotiation.getMessages()) {
@@ -305,33 +330,31 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		if (quote == null) {
 			quoteInfoLabel.setText("עדיין לא הוגשה הצעה");
 		} else {
-			quoteInfoLabel.setText("הצעה גרסה " + quote.getVersion()
-					+ " · " + quote.getServiceType().getDisplayName()
-					+ " · " + quote.getServiceDate().format(DATE_FORMAT)
-					+ ", " + quote.getStartTime() + "–" + quote.getEndTime()
-					+ "\nמחיר " + money(quote.getPrice())
-					+ " · הנחה " + quote.getDiscountPercent() + "%"
-					+ " · מחיר סופי " + money(quote.getFinalPrice())
-					+ "\nמקדמה " + money(quote.getDepositAmount())
-					+ " עד " + quote.getDepositDeadline().format(DATE_FORMAT));
+			quoteInfoLabel.setText("הצעה גרסה " + quote.getVersion() + " · " + quote.getServiceType().getDisplayName()
+					+ " · " + quote.getServiceDate().format(DATE_FORMAT) + ", " + quote.getStartTime() + "–"
+					+ quote.getEndTime() + "\nמחיר " + money(quote.getPrice()) + " · הנחה " + quote.getDiscountPercent()
+					+ "%" + " · מחיר סופי " + money(quote.getFinalPrice()) + "\nמקדמה "
+					+ money(quote.getDepositAmount()) + " עד " + quote.getDepositDeadline().format(DATE_FORMAT));
 		}
 	}
 
 	private void showOrder(Order order) {
 		currentOrderId = order.getId();
-		String text = "הזמנה מס' " + order.getId()
-				+ " · סטטוס: " + order.getStatus().getDisplayName()
-				+ "\nמקדמה ששולמה: " + money(order.getDepositPaid());
+		String text = "הזמנה מס' " + order.getId() + " · סטטוס: " + order.getStatus().getDisplayName()
+				+ "\nסך הכול שולם: " + money(order.getDepositPaid());
 		if (order.getCancelReason() != null) {
-			text += "\nסיבת ביטול: " + order.getCancelReason().getDisplayName()
-					+ " · דמי ביטול: " + money(order.getCancellationFee());
+			text += "\nסיבת ביטול: " + order.getCancelReason().getDisplayName() + " · דמי ביטול: "
+					+ money(order.getCancellationFee());
 		}
 		orderInfoLabel.setText(text);
 	}
 
 	// ---------------------------------------------------------------- helpers
 
-	/** Wraps the payload in a message and sends it. Returns false if the server could not be reached. */
+	/**
+	 * Wraps the payload in a message and sends it. Returns false if the server
+	 * could not be reached.
+	 */
 	private boolean send(MessageType type, Serializable payload) {
 		try {
 			EventPlannerClient.getInstance().sendRequest(new Message(type, payload, null));
@@ -353,7 +376,10 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 		}
 	}
 
-	/** Reads a time like 20:00 from a text field, or shows an error and returns null. */
+	/**
+	 * Reads a time like 20:00 from a text field, or shows an error and returns
+	 * null.
+	 */
 	private LocalTime readTime(TextField field, String name) {
 		try {
 			return LocalTime.parse(field.getText().trim());
