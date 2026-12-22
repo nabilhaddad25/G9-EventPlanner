@@ -19,6 +19,16 @@ public enum MessageType {
     // client -> server
     GET_ALL_VENDORS,
     UPDATE_VENDOR_CONTACT,
+    // sprint 1
+    REGISTER,
+    LOGIN,
+    LOGOUT,
+    SEARCH_VENDORS,
+    GET_VENDOR_PROFILE,
+    UPDATE_PROFILE,
+    GET_PENDING_VENDORS,
+    APPROVE_VENDOR,
+    REJECT_VENDOR,
     // chapter 6
     START_NEGOTIATION,
     SEND_CHAT_MESSAGE,
@@ -40,5 +50,10 @@ public enum MessageType {
     NEGOTIATION,
     ORDER,
     NEW_CHAT_MESSAGE,
+    // sprint 1
+    USER,
+    VENDOR_PROFILE,
+    SUCCESS,
+
     ERROR
 }
