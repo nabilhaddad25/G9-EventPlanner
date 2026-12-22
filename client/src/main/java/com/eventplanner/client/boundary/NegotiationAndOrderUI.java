@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.TreeMap;
 
 import com.eventplanner.client.control.EventPlannerClient;
@@ -15,6 +16,7 @@ import com.eventplanner.common.entity.CancellationPolicy;
 import com.eventplanner.common.entity.ChatMessage;
 import com.eventplanner.common.entity.Negotiation;
 import com.eventplanner.common.entity.Order;
+import com.eventplanner.common.entity.OrderStatus;
 import com.eventplanner.common.entity.PriceQuote;
 import com.eventplanner.common.entity.ServiceType;
 import com.eventplanner.common.protocol.AcceptQuoteRequest;
@@ -47,6 +49,8 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 	// -1 means: nothing has been created yet
 	private int currentNegotiationId = -1;
 	private int currentOrderId = -1;
+	// the whole order, needed to show the cancellation fee before cancelling
+	private Order currentOrder;
 
 	// ---------------------------------------------------------------- fields from
 	// the FXML
@@ -274,8 +278,16 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 
 	@FXML
 	private void onCancelOrder() {
-		if (currentOrderId == -1) {
+		if (currentOrder == null) {
 			showError("עדיין אין הזמנה לבטל");
+			return;
+		}
+		if (currentOrder.getStatus() != OrderStatus.CLOSED) {
+			showError("אפשר לבטל רק הזמנה סגורה");
+			return;
+		}
+		if (!currentOrder.isFutureService()) {
+			showError("אי אפשר לבטל: מועד השירות כבר הגיע");
 			return;
 		}
 		CancelReason reason = cancelReasonBox.getValue();
@@ -283,7 +295,37 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 			showError("צריך לבחור סיבת ביטול");
 			return;
 		}
-		send(MessageType.CANCEL_ORDER, new CancelOrderRequest(currentOrderId, reason));
+		// SUC-13 steps 3-4: show the fee and the refund, and cancel only after the customer confirms
+		boolean confirmed = Dialogs.confirm("ביטול הזמנה מס' " + currentOrder.getId(),
+				cancelSummary(currentOrder, reason), "ביטול ההזמנה", "השארת ההזמנה");
+		if (!confirmed) {
+			showInfo("ההזמנה לא בוטלה ונשארה סגורה");
+			return;
+		}
+		send(MessageType.CANCEL_ORDER, new CancelOrderRequest(currentOrder.getId(), reason));
+	}
+
+	/** The numbers the customer sees before confirming a cancellation (SUC-13 step 3). */
+	private String cancelSummary(Order order, CancelReason reason) {
+		PriceQuote quote = order.getQuote();
+		long daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), quote.getServiceDate());
+		double fee = 0;
+		if (reason != CancelReason.VENDOR_BLOCKED && quote.getCancellationPolicy() != null) {
+			fee = quote.getCancellationPolicy().calculateFee(quote.getFinalPrice(), (int) daysLeft);
+		}
+		double paid = order.getDepositPaid();
+		double difference = paid - fee;
+		String text = "נשארו " + daysLeft + " ימים עד מועד השירות.\n"
+				+ "דמי ביטול: " + money(fee) + "\n"
+				+ "שולם עד עכשיו: " + money(paid) + "\n";
+		if (difference > 0) {
+			text += "יוחזר ללקוח: " + money(difference);
+		} else if (difference < 0) {
+			text += "הלקוח ישלם עוד: " + money(-difference);
+		} else {
+			text += "אין החזר ואין תשלום נוסף";
+		}
+		return text;
 	}
 
 	@FXML
@@ -340,6 +382,7 @@ public class NegotiationAndOrderUI implements ServerResponseListener {
 
 	private void showOrder(Order order) {
 		currentOrderId = order.getId();
+		currentOrder = order;
 		String text = "הזמנה מס' " + order.getId() + " · סטטוס: " + order.getStatus().getDisplayName()
 				+ "\nסך הכול שולם: " + money(order.getDepositPaid());
 		if (order.getCancelReason() != null) {

@@ -158,6 +158,9 @@ public class Order implements Serializable {
 	    if (status != OrderStatus.CLOSED) {
 	        throw new IllegalStateException("Only a closed order can be cancelled");
 	    }
+	    if (!isFutureService()) {
+	        throw new IllegalStateException("The service date has already passed");
+	    }
 	    this.cancelReason = reason;
 	    if (reason == CancelReason.VENDOR_BLOCKED) {
 	        this.cancellationFee = 0;
