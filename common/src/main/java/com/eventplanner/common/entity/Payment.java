@@ -3,17 +3,37 @@ package com.eventplanner.common.entity;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 /**
  * A simulated payment of an order (Req 6.18): a deposit paid by the customer,
  * or a refund back to the customer when refund is true.
  */
-public class Payment implements Serializable{
+@Entity
+@Table(name = "payments")
+public class Payment implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
+
 	private double amount;
+
 	private boolean refund;
+
+	@Column(name = "paid_at")
 	private LocalDateTime paidAt;
+
+	/** Needed by the ORM. */
+	protected Payment() {
+	}
+
 	public Payment(int id, double amount, boolean refund, LocalDateTime paidAt) {
 		this.id = id;
 		this.amount = amount;

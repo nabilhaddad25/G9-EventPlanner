@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ORM settings of the server (Hibernate / JPA).
+  The connection details (URL, user, password) are read from db.properties by DatabaseConnection.
+  Every entity class that is saved in the database must be listed here.
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="eventplanner" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- prototype (assignment 2) -->
+        <class>com.eventplanner.common.entity.Vendor</class>
+        <!-- chapter 6: negotiation, orders, cancellations -->
+        <class>com.eventplanner.common.entity.Negotiation</class>
+        <class>com.eventplanner.common.entity.ChatMessage</class>
+        <class>com.eventplanner.common.entity.PriceQuote</class>
+        <class>com.eventplanner.common.entity.Order</class>
+        <class>com.eventplanner.common.entity.Payment</class>
+        <!-- add new entity classes here -->
+
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <!-- the tables are created by the scripts in docs/ (vendors.sql, orders.sql);
+                 Hibernate only reads and writes rows and does not change the tables -->
+            <property name="hibernate.hbm2ddl.auto" value="none"/>
+            <!-- change to true to print every SQL statement Hibernate runs -->
+            <property name="hibernate.show_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>

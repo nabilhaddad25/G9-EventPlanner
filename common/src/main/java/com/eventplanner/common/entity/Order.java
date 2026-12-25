@@ -1,11 +1,31 @@
 package com.eventplanner.common.entity;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
 
 /**
  * An order created when the customer accepts a price quote (SUC-11, SUC-13).
@@ -15,19 +35,55 @@ import java.util.List;
  * Status: PENDING_DEPOSIT -> CLOSED -> DELIVERED / NOT_DELIVERED / CANCELLED,
  * or PENDING_DEPOSIT -> EXPIRED.
  */
+// "Order" is a reserved word in the ORM's query language, so queries call this entity "ServiceOrder"
+@Entity(name = "ServiceOrder")
+@Table(name = "orders")
 public class Order implements Serializable {
 	private static final long serialVersionUID = 1L;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
+
+	@Enumerated(EnumType.STRING)
 	private OrderStatus status;
+
+	@Column(name = "closed_at")
 	private LocalDateTime closedAt;
+
+	@Column(name = "commission_rate")
 	private double commissionRate;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "cancel_reason")
 	private CancelReason cancelReason;
+
+	@Column(name = "cancellation_fee")
 	private double cancellationFee;
+
+	// column orders.quote_id; the quote itself is saved with its negotiation
+	@OneToOne(fetch = FetchType.EAGER, optional = false)
+	@JoinColumn(name = "quote_id", nullable = false, updatable = false)
 	private PriceQuote quote;
+
+	// table payments, column order_id
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+	@JoinColumn(name = "order_id", nullable = false)
+	@OrderBy("paidAt ASC, id ASC")
+	@Fetch(FetchMode.SUBSELECT)
 	private List<Payment> payments;
+
+	@Column(name = "vendor_id")
 	private int vendorId;
+
+	@Column(name = "event_id")
 	private int eventId;
+
+	@Column(name = "customer_id")
 	private int customerId;
+
+	/** Needed by the ORM. */
+	protected Order() {
+	}
 
 	public Order(int id, PriceQuote quote, int vendorId, int eventId,int customerId) {
 		this.id = id;
@@ -182,5 +238,11 @@ public class Order implements Serializable {
 			}
 		}
 		return false;
+	}
+
+	/** Before sending to the client: a plain ArrayList instead of Hibernate's list class. */
+	private void writeObject(ObjectOutputStream out) throws IOException {
+		payments = new ArrayList<>(payments);
+		out.defaultWriteObject();
 	}
 }

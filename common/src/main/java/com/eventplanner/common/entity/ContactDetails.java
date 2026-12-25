@@ -4,20 +4,35 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
 /**
  * A vendor's contact details - the part of the vendor that the prototype lets the user edit.
  * Immutable: an edit creates a new instance, so an object that was already sent over the
  * network can never change afterwards.
+ * Stored inside the vendors table (an embedded part of {@link Vendor}).
  */
+@Embeddable
 public final class ContactDetails implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final String contactName;
-    private final String phone;
-    private final String email;
-    private final String address;
+    // not final, because the ORM fills the fields after it creates the object; there are no setters
+    @Column(name = "contact_name")
+    private String contactName;
+
+    private String phone;
+
+    private String email;
+
+    private String address;
+
+    /** Needed by the ORM. */
+    protected ContactDetails() {
+        this("", "", "", "");
+    }
 
     public ContactDetails(String contactName, String phone, String email, String address) {
         this.contactName = nullToEmpty(contactName);

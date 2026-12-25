@@ -7,23 +7,52 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 /**
  * A service vendor in the EventPlanner catalog (Req 1.1, 3.1).
  * This is the object the server sends to the client inside a {@code VENDOR_LIST} message.
  */
+@Entity
+@Table(name = "vendors")
 public class Vendor implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
+    @Id
     private int id;
+
     private String name;
-    private ArrayList<ServiceType> serviceTypes;
+
+    // one column, e.g. "EVENT_HALL,CATERING" - see ServiceTypeListConverter
+    @Convert(converter = ServiceTypeListConverter.class)
+    @Column(name = "service_types")
+    private List<ServiceType> serviceTypes;
+
     private String city;
+
+    @Enumerated(EnumType.STRING)
     private VendorStatus status;
+
     private boolean sponsored;
+
     private double rating;
+
+    // columns contact_name, phone, email, address of the same table
+    @Embedded
     private ContactDetails contact;
+
+    /** Needed by the ORM. */
+    protected Vendor() {
+    }
 
     public Vendor(int id, String name, List<ServiceType> serviceTypes, String city,
                   VendorStatus status, boolean sponsored, double rating, ContactDetails contact) {

@@ -13,4 +13,12 @@
     <artifactId>eventplanner-common</artifactId>
     <name>EventPlanner Common (entities + protocol)</name>
     <description>Serializable classes that the client and the server must share byte-for-byte.</description>
+
+    <dependencies>
+        <!-- ORM annotations on the entities (@Entity, @Column, @OneToMany ...) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+    </dependencies>
 </project>
