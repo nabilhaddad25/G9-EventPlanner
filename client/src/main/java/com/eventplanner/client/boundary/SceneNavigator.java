@@ -50,6 +50,10 @@ public final class SceneNavigator {
 		show("negotiation_order.fxml");
 	}
 
+	public static void showAdminVendorsScreen() {
+		show("admin_vendors.fxml");
+	}
+
 	/**
 	 * Asks the current screen whether the window may close (e.g. unsaved changes).
 	 */

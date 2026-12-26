@@ -368,6 +368,10 @@ public class VendorManagementController implements ServerResponseListener {
         SceneNavigator.showNegotiationScreen();
     }
     @FXML
+    private void onOpenVendorApproval() {
+        SceneNavigator.showAdminVendorsScreen();
+    }
+    @FXML
     private void onRefresh() {
         if (!connected) {
             setStatus("אין חיבור לשרת – לחצו על \"התחברות מחדש\"", StatusKind.ERROR);
@@ -939,7 +943,7 @@ public class VendorManagementController implements ServerResponseListener {
         return switch (status) {
             case APPROVED -> "badge-approved";
             case PENDING_APPROVAL -> "badge-pending";
-            case BLOCKED -> "badge-blocked";
+            case BLOCKED, REJECTED -> "badge-blocked";
         };
     }
 

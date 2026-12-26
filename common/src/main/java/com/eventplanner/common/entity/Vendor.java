@@ -120,6 +120,24 @@ public class Vendor implements Serializable {
         this.status = Objects.requireNonNull(status, "status");
     }
 
+    /** The system manager approves a waiting vendor (SUC-18, Req 2.13). */
+    public void approve() {
+        requirePending();
+        status = VendorStatus.APPROVED;
+    }
+
+    /** The system manager rejects a waiting vendor (PB-05). */
+    public void reject() {
+        requirePending();
+        status = VendorStatus.REJECTED;
+    }
+
+    private void requirePending() {
+        if (status != VendorStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Vendor " + id + " is not waiting for approval: " + status);
+        }
+    }
+
     /** Paid promotion - must be clearly marked in the GUI (Req 4.10, 4.11). */
     public boolean isSponsored() {
         return sponsored;

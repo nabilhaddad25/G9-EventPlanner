@@ -17,7 +17,7 @@ CREATE TABLE vendors (
     name          VARCHAR(100)  NOT NULL,
     service_types VARCHAR(100)  NOT NULL,            -- ServiceType enum names, comma separated, e.g. 'EVENT_HALL,CATERING'
     city          VARCHAR(60)   NOT NULL,
-    status        ENUM('PENDING_APPROVAL', 'APPROVED', 'BLOCKED') NOT NULL,  -- VendorStatus enum names
+    status        ENUM('PENDING_APPROVAL', 'APPROVED', 'BLOCKED', 'REJECTED') NOT NULL,  -- VendorStatus enum names
     sponsored     BOOLEAN       NOT NULL DEFAULT FALSE,
     rating        DECIMAL(2,1)  NOT NULL DEFAULT 0.0, -- 0.0 = no rating yet
     contact_name  VARCHAR(50)   NOT NULL,
