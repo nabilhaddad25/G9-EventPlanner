@@ -47,6 +47,8 @@
             </HBox>
             <Button fx:id="negotiationButton" text="משא ומתן והזמנות" onAction="#onOpenNegotiation" styleClass="button-header"/>
             <Button fx:id="vendorApprovalButton" text="אישור ספקים" onAction="#onOpenVendorApproval" styleClass="button-header"/>
+            <Button fx:id="guestManagementButton" text="מוזמנים" onAction="#onOpenGuestManagement" styleClass="button-header"/>
+            <Button fx:id="guestPortalButton" text="כניסת מוזמן" onAction="#onOpenGuestPortal" styleClass="button-header"/>
             <Button fx:id="reconnectButton" text="התחברות מחדש" onAction="#onReconnect" styleClass="button-header"/>
             <Button fx:id="refreshButton" text="⟳  רענון רשימה" onAction="#onRefresh" styleClass="button-header">
                 <tooltip>

@@ -54,6 +54,14 @@ public final class SceneNavigator {
 		show("admin_vendors.fxml");
 	}
 
+	public static void showGuestManagementScreen() {
+		show("guest_management.fxml");
+	}
+
+	public static void showGuestPortalScreen() {
+		show("guest_portal.fxml");
+	}
+
 	/**
 	 * Asks the current screen whether the window may close (e.g. unsaved changes).
 	 */

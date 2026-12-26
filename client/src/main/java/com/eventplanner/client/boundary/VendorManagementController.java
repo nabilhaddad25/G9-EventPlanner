@@ -372,6 +372,14 @@ public class VendorManagementController implements ServerResponseListener {
         SceneNavigator.showAdminVendorsScreen();
     }
     @FXML
+    private void onOpenGuestManagement() {
+        SceneNavigator.showGuestManagementScreen();
+    }
+    @FXML
+    private void onOpenGuestPortal() {
+        SceneNavigator.showGuestPortalScreen();
+    }
+    @FXML
     private void onRefresh() {
         if (!connected) {
             setStatus("אין חיבור לשרת – לחצו על \"התחברות מחדש\"", StatusKind.ERROR);

@@ -20,6 +20,11 @@
         <class>com.eventplanner.common.entity.PriceQuote</class>
         <class>com.eventplanner.common.entity.Order</class>
         <class>com.eventplanner.common.entity.Payment</class>
+        <!-- guests and seating (PB-22, PB-23) -->
+        <class>com.eventplanner.common.entity.Guest</class>
+        <class>com.eventplanner.common.entity.GuestPage</class>
+        <class>com.eventplanner.common.entity.SeatingPlan</class>
+        <class>com.eventplanner.server.EventSummary</class>
         <!-- add new entity classes here -->
 
         <exclude-unlisted-classes>true</exclude-unlisted-classes>

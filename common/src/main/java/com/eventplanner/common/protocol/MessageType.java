@@ -41,6 +41,18 @@ public enum MessageType {
     REPORT_SERVICE_NOT_PROVIDED,
     GET_NEGOTIATION,
     GET_ORDER,
+    // guests and seating (PB-22, PB-23): the guest
+    GET_GUEST_EVENT,
+    SUBMIT_RSVP,
+    // guests and seating (PB-22, PB-23): the customer
+    GET_GUEST_MANAGEMENT,
+    SAVE_GUEST_PAGE,
+    ADD_GUEST,
+    REMOVE_GUEST,
+    ADD_TABLE,
+    REMOVE_TABLE,
+    ASSIGN_SEAT,
+    PUBLISH_SEATING,
 
     // server -> client
     VENDOR_LIST,
@@ -54,6 +66,9 @@ public enum MessageType {
     USER,
     VENDOR_PROFILE,
     SUCCESS,
+    // guests and seating (PB-22, PB-23)
+    GUEST_EVENT,
+    GUEST_MANAGEMENT,
 
     ERROR
 }

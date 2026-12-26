@@ -32,6 +32,7 @@ public class EventPlannerServer extends AbstractServer {
         handlers.put(MessageType.UPDATE_VENDOR_CONTACT, (message, client) -> handleUpdateContact(message, client));
         new OrderHandlers().registerAll(handlers);
         new VendorApprovalHandlers().registerAll(handlers);
+        new GuestHandlers().registerAll(handlers);
     }
 
     @Override
